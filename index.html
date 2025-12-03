@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплата подписки</title>
+    <!-- Подключаем скрипт Telegram для работы Web App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background-color: #1c1c1e; /* Темный фон как в ТГ */
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h2 { margin-bottom: 20px; }
+        .card {
+            background-color: #2c2c2e;
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .toggle-btn {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #444;
+            background: #1c1c1e;
+            color: #888;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .toggle-btn.active {
+            background: #3a3a3c;
+            color: white;
+            border-color: #fff;
+        }
+        input {
+            width: 90%;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: #3a3a3c;
+            color: white;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        .price {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .pay-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: white;
+            color: black;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h3>База Арсена / 1 мес.</h3>
+        
+        <div class="btn-group">
+            <button class="toggle-btn active" onclick="selectBank('rf')">Банк РФ</button>
+            <button class="toggle-btn" onclick="selectBank('world')">Иностранный</button>
+        </div>
+
+        <p>Ваш E-mail</p>
+        <input type="email" id="email" placeholder="example@gmail.com">
+
+        <div class="price">1500 RUB</div>
+
+        <button class="pay-btn" onclick="sendData()">Далее</button>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp; // Инициализируем Web App
+        tg.expand(); // Раскрываем на весь экран
+
+        let selectedBank = 'rf';
+
+        function selectBank(type) {
+            selectedBank = type;
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function sendData() {
+            let email = document.getElementById('email').value;
+            
+            if (!email) {
+                tg.showAlert("Пожалуйста, введите Email");
+                return;
+            }
+
+            // Формируем данные для отправки боту
+            let data = JSON.stringify({
+                bank: selectedBank,
+                email: email,
+                amount: 1500
+            });
+
+            // Отправляем данные обратно в бота
+            tg.sendData(data); 
+        }
+    </script>
+</body>
+</html>
